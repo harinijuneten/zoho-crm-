@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import zohoLogo from '../../assets/zoho-logo.png';
 import {
   Home,
   Users,
@@ -72,24 +73,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         collapsed ? 'w-[60px]' : 'w-[214px]'
       }`}
     >
-      {/* Original 4-tile geometric brand mark (Zoho-inspired layout, original PulseCRM branding) */}
-      <div className="h-[52px] flex items-center justify-between px-3.5 border-b border-white/10">
+      {/* Top-Left Logo & Brand */}
+      <div className="h-[52px] flex items-center justify-between px-3 border-b border-white/10">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="w-7 h-7 grid grid-cols-2 gap-0.5 p-0.5 rounded-md bg-white/10 shrink-0">
-            <span className="rounded-[2px] bg-[#E11D48]" />
-            <span className="rounded-[2px] bg-[#10B981]" />
-            <span className="rounded-[2px] bg-[#2563EB]" />
-            <span className="rounded-[2px] bg-[#F59E0B]" />
+          <div className="bg-white rounded px-1.5 py-0.5 shrink-0 flex items-center justify-center">
+            <img
+              src={zohoLogo}
+              alt="Zoho CRM"
+              className="h-6 w-auto object-contain"
+            />
           </div>
           {!collapsed && (
-            <div className="flex flex-col leading-tight">
-              <span className="text-[14px] font-semibold text-white tracking-tight">
-                PulseCRM
-              </span>
-              <span className="text-[10px] text-slate-400 tracking-wide">
-                CRM Plus
-              </span>
-            </div>
+            <span className="text-[14px] font-semibold text-white tracking-tight truncate">
+              Zoho CRM
+            </span>
           )}
         </div>
       </div>
