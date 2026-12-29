@@ -26,9 +26,12 @@ const MODULE_LABELS: Record<NavModuleId, string> = {
   forecasts: 'Forecasts',
 };
 
+type HomeTab = 'overview' | 'pipeline' | 'analytics' | 'activities';
+
 export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeModule, setActiveModule] = useState<NavModuleId>('home');
+  const [activeTab, setActiveTab] = useState<HomeTab>('overview');
   const [searchQuery, setSearchQuery] = useState('');
 
   const {
@@ -92,44 +95,69 @@ export function App() {
           lastUpdated={snapshot?.lastUpdated ?? null}
         />
 
-        {/* Scrollable Workspace Canvas */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
-          <div className="max-w-[1440px] mx-auto space-y-5">
-            {/* Greeting & Context Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <h2 className="text-[20px] font-semibold text-slate-900 tracking-tight">
-                  Welcome back, {CURRENT_USER.name}
-                </h2>
-                <p className="text-[13px] text-slate-500 mt-0.5">
-                  Real-time CRM overview for{' '}
-                  <span className="font-medium text-slate-700">{CURRENT_USER.team}</span>
-                  {activeModule !== 'home' && (
-                    <span className="ml-2 text-[#2563EB] font-medium">
-                      • Previewing {MODULE_LABELS[activeModule]} metrics
-                    </span>
-                  )}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-2xs">
-                  <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{todayLabel}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void refreshNow()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 shadow-2xs transition-colors cursor-pointer"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Customize</span>
-                </button>
-              </div>
+        {/* Zoho-style Sub-header Bar */}
+        <div className="bg-white border-b border-[#E2E6ED] px-4 lg:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-4 flex-wrap">
+            <div>
+              <h2 className="text-[17px] font-semibold text-slate-900 tracking-tight">
+                Welcome back, {CURRENT_USER.name}
+              </h2>
+              <p className="text-[12px] text-slate-500">
+                {CURRENT_USER.role} • {CURRENT_USER.team}
+                {activeModule !== 'home' && (
+                  <span className="ml-2 text-[#2563EB] font-medium">
+                    • {MODULE_LABELS[activeModule]} View
+                  </span>
+                )}
+              </p>
             </div>
 
+            <div className="hidden md:flex items-center gap-1 ml-4 border-l border-slate-200 pl-4">
+              {(
+                [
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'pipeline', label: 'Pipeline & Pie' },
+                  { id: 'analytics', label: 'Bar, Histogram & Heatmap' },
+                  { id: 'activities', label: 'Activities & Tasks' },
+                ] as { id: HomeTab; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-2.5 py-1 rounded text-[12px] font-medium transition-colors cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'bg-[#EFF6FF] text-[#2563EB]'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F8FAFC] border border-[#E2E6ED] text-[12px] font-medium text-slate-600">
+              <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
+              <span>{todayLabel}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void refreshNow()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#2563EB]/40 hover:bg-blue-50 text-[12px] font-medium text-[#2563EB] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Customize</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Workspace Canvas */}
+        <main className="flex-1 overflow-y-auto p-4 lg:p-5">
+          <div className="max-w-[1440px] mx-auto space-y-4">
             {!snapshot ? (
-              <div className="bg-white rounded-lg border border-slate-200 p-10 text-center text-sm text-slate-500">
+              <div className="bg-white rounded-[6px] border border-[#E2E6ED] p-10 text-center text-sm text-slate-500">
                 Loading live CRM telemetry...
               </div>
             ) : (
@@ -138,69 +166,77 @@ export function App() {
                 <KpiRow kpis={snapshot.kpis} changedIds={changedIds} />
 
                 {/* Charts Row */}
-                <section
-                  aria-label="Pipeline and Lead Analytics"
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-4"
-                >
-                  <div className="lg:col-span-7">
-                    <SalesPipelineChart
-                      stages={snapshot.pipeline}
-                      isUpdated={changedIds.includes('pipeline')}
-                    />
-                  </div>
-                  <div className="lg:col-span-5">
-                    <LeadsBySourceChart
-                      sources={snapshot.leadSources}
-                      isUpdated={changedIds.includes('leadSources')}
-                    />
-                  </div>
-                </section>
+                {(activeTab === 'overview' || activeTab === 'pipeline') && (
+                  <section
+                    aria-label="Pipeline and Lead Analytics"
+                    className="grid grid-cols-1 lg:grid-cols-12 gap-4"
+                  >
+                    <div className="lg:col-span-7">
+                      <SalesPipelineChart
+                        stages={snapshot.pipeline}
+                        isUpdated={changedIds.includes('pipeline')}
+                      />
+                    </div>
+                    <div className="lg:col-span-5">
+                      <LeadsBySourceChart
+                        sources={snapshot.leadSources}
+                        isUpdated={changedIds.includes('leadSources')}
+                      />
+                    </div>
+                  </section>
+                )}
 
                 {/* Revenue Bar Chart & Deal Size Histogram Row */}
-                <section
-                  aria-label="Revenue Bar Chart and Deal Size Histogram"
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-4"
-                >
-                  <div className="lg:col-span-6">
-                    <RevenueBarChart
-                      data={snapshot.monthlyRevenue}
-                      isUpdated={changedIds.includes('monthlyRevenue')}
-                    />
-                  </div>
-                  <div className="lg:col-span-6">
-                    <DealSizeHistogram
-                      buckets={snapshot.dealSizeHistogram}
-                      isUpdated={changedIds.includes('dealSizeHistogram')}
-                    />
-                  </div>
-                </section>
+                {(activeTab === 'overview' || activeTab === 'analytics') && (
+                  <>
+                    <section
+                      aria-label="Revenue Bar Chart and Deal Size Histogram"
+                      className="grid grid-cols-1 lg:grid-cols-12 gap-4"
+                    >
+                      <div className="lg:col-span-6">
+                        <RevenueBarChart
+                          data={snapshot.monthlyRevenue}
+                          isUpdated={changedIds.includes('monthlyRevenue')}
+                        />
+                      </div>
+                      <div className="lg:col-span-6">
+                        <DealSizeHistogram
+                          buckets={snapshot.dealSizeHistogram}
+                          isUpdated={changedIds.includes('dealSizeHistogram')}
+                        />
+                      </div>
+                    </section>
 
-                {/* Engagement Heatmap Row */}
-                <section aria-label="Engagement Activity Heatmap">
-                  <EngagementHeatmapWidget
-                    rows={snapshot.engagementHeatmap}
-                    isUpdated={changedIds.includes('engagementHeatmap')}
-                  />
-                </section>
+                    {/* Engagement Heatmap Row */}
+                    <section aria-label="Engagement Activity Heatmap">
+                      <EngagementHeatmapWidget
+                        rows={snapshot.engagementHeatmap}
+                        isUpdated={changedIds.includes('engagementHeatmap')}
+                      />
+                    </section>
+                  </>
+                )}
 
                 {/* Activities & Tasks Row */}
-                <section
-                  aria-label="Activities and Upcoming Tasks"
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-4"
-                >
-                  <div className="lg:col-span-6">
-                    <RecentActivitiesWidget
-                      activities={filteredActivities}
-                      isUpdated={changedIds.includes('activities')}
-                    />
-                  </div>
-                  <div className="lg:col-span-6">
-                    <UpcomingTasksWidget
-                      tasks={filteredTasks}
-                      onToggleTask={toggleTaskCompletion}
-                    />
-                  </div>
-                </section>
+                {(activeTab === 'overview' || activeTab === 'activities') && (
+                  <section
+                    aria-label="Activities and Upcoming Tasks"
+                    className="grid grid-cols-1 lg:grid-cols-12 gap-4"
+                  >
+                    <div className="lg:col-span-6">
+                      <RecentActivitiesWidget
+                        activities={filteredActivities}
+                        isUpdated={changedIds.includes('activities')}
+                      />
+                    </div>
+                    <div className="lg:col-span-6">
+                      <UpcomingTasksWidget
+                        tasks={filteredTasks}
+                        onToggleTask={toggleTaskCompletion}
+                      />
+                    </div>
+                  </section>
+                )}
               </>
             )}
           </div>

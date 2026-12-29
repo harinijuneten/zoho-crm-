@@ -16,27 +16,36 @@ interface KpiRowProps {
 
 const KPI_ICON_MAP: Record<
   KpiId,
-  { icon: React.ComponentType<{ className?: string }>; bg: string; color: string }
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    bg: string;
+    color: string;
+    topBorder: string;
+  }
 > = {
   openDeals: {
     icon: Briefcase,
     bg: 'bg-blue-50',
     color: 'text-[#2563EB]',
+    topBorder: 'border-t-[#2563EB]',
   },
   revenueMonth: {
     icon: DollarSign,
     bg: 'bg-emerald-50',
     color: 'text-emerald-600',
+    topBorder: 'border-t-emerald-500',
   },
   newLeads: {
     icon: UserPlus,
     bg: 'bg-sky-50',
     color: 'text-sky-600',
+    topBorder: 'border-t-sky-500',
   },
   conversionRate: {
     icon: TrendingUp,
-    bg: 'bg-indigo-50',
-    color: 'text-indigo-600',
+    bg: 'bg-amber-50',
+    color: 'text-amber-600',
+    topBorder: 'border-t-amber-500',
   },
 };
 
@@ -54,10 +63,10 @@ export const KpiRow: React.FC<KpiRowProps> = ({ kpis, changedIds }) => {
         return (
           <div
             key={kpi.id}
-            className={`bg-white rounded-lg border p-4 transition-all duration-300 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] ${
+            className={`bg-white rounded-[6px] border border-t-[3px] ${meta.topBorder} p-4 transition-all duration-300 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)] ${
               isUpdated
-                ? 'border-[#2563EB]/60 ring-2 ring-[#2563EB]/15'
-                : 'border-slate-200/90'
+                ? 'border-x-[#2563EB]/60 border-b-[#2563EB]/60 ring-2 ring-[#2563EB]/15'
+                : 'border-x-[#E2E6ED] border-b-[#E2E6ED]'
             }`}
           >
             <div className="flex items-start justify-between gap-3">

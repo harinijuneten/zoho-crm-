@@ -45,14 +45,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     : '--:--:--';
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+    <header className="h-[52px] bg-white border-b border-[#E2E6ED] px-4 lg:px-5 flex items-center justify-between gap-4 shrink-0 z-20">
       {/* Left: Active View Title */}
-      <div className="flex items-center gap-3 min-w-0">
-        <h1 className="text-[16px] font-semibold text-slate-800 truncate">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <h1 className="text-[15px] font-semibold text-slate-800 truncate">
           {activeModuleLabel}
         </h1>
-        <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-[#2563EB] border border-blue-100">
-          Analyst&apos;s View
+        <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#EFF6FF] text-[#2563EB] border border-blue-200/70">
+          Analyst&apos;s Home
         </span>
       </div>
 
