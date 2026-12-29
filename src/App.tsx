@@ -4,6 +4,9 @@ import { TopHeader } from './components/layout/TopHeader';
 import { KpiRow } from './components/widgets/KpiRow';
 import { SalesPipelineChart } from './components/widgets/SalesPipelineChart';
 import { LeadsBySourceChart } from './components/widgets/LeadsBySourceChart';
+import { RevenueBarChart } from './components/widgets/RevenueBarChart';
+import { DealSizeHistogram } from './components/widgets/DealSizeHistogram';
+import { EngagementHeatmapWidget } from './components/widgets/EngagementHeatmapWidget';
 import { RecentActivitiesWidget } from './components/widgets/RecentActivitiesWidget';
 import { UpcomingTasksWidget } from './components/widgets/UpcomingTasksWidget';
 import { useLiveCrmData } from './hooks/useLiveCrmData';
@@ -151,6 +154,33 @@ export function App() {
                       isUpdated={changedIds.includes('leadSources')}
                     />
                   </div>
+                </section>
+
+                {/* Revenue Bar Chart & Deal Size Histogram Row */}
+                <section
+                  aria-label="Revenue Bar Chart and Deal Size Histogram"
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-4"
+                >
+                  <div className="lg:col-span-6">
+                    <RevenueBarChart
+                      data={snapshot.monthlyRevenue}
+                      isUpdated={changedIds.includes('monthlyRevenue')}
+                    />
+                  </div>
+                  <div className="lg:col-span-6">
+                    <DealSizeHistogram
+                      buckets={snapshot.dealSizeHistogram}
+                      isUpdated={changedIds.includes('dealSizeHistogram')}
+                    />
+                  </div>
+                </section>
+
+                {/* Engagement Heatmap Row */}
+                <section aria-label="Engagement Activity Heatmap">
+                  <EngagementHeatmapWidget
+                    rows={snapshot.engagementHeatmap}
+                    isUpdated={changedIds.includes('engagementHeatmap')}
+                  />
                 </section>
 
                 {/* Activities & Tasks Row */}

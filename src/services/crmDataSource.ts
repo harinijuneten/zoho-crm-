@@ -3,8 +3,11 @@ import {
   ActivityType,
   CrmDashboardSnapshot,
   CrmDataSource,
+  DealSizeBucket,
+  HeatmapRow,
   KpiMetric,
   LeadSourceItem,
+  MonthlyRevenuePoint,
   PipelineStage,
   TaskItem,
 } from '../types/crm';
@@ -31,6 +34,33 @@ const INITIAL_LEAD_SOURCES: LeadSourceItem[] = [
   { source: 'Outbound Email', leads: 74, percentage: 18, color: '#10B981' },
   { source: 'LinkedIn Ads', leads: 58, percentage: 14, color: '#F59E0B' },
   { source: 'Webinars & Events', leads: 37, percentage: 9, color: '#8B5CF6' },
+];
+
+const INITIAL_MONTHLY_REVENUE: MonthlyRevenuePoint[] = [
+  { month: 'Jul', revenue: 295000, target: 310000 },
+  { month: 'Aug', revenue: 328000, target: 330000 },
+  { month: 'Sep', revenue: 356000, target: 350000 },
+  { month: 'Oct', revenue: 342000, target: 365000 },
+  { month: 'Nov', revenue: 412000, target: 400000 },
+  { month: 'Dec', revenue: 384200, target: 450000 },
+];
+
+const INITIAL_DEAL_HISTOGRAM: DealSizeBucket[] = [
+  { range: '<$10k', count: 28, totalValue: 182000 },
+  { range: '$10k–25k', count: 44, totalValue: 748000 },
+  { range: '$25k–50k', count: 31, totalValue: 1116000 },
+  { range: '$50k–100k', count: 16, totalValue: 1152000 },
+  { range: '$100k+', count: 7, totalValue: 945000 },
+];
+
+const HEATMAP_HOURS = ['9a', '10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p'];
+const INITIAL_HEATMAP: HeatmapRow[] = [
+  { day: 'Mon', slots: [12, 24, 31, 18, 15, 29, 34, 22, 11].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
+  { day: 'Tue', slots: [16, 33, 42, 21, 19, 38, 41, 27, 14].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
+  { day: 'Wed', slots: [19, 29, 37, 25, 22, 35, 39, 30, 16].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
+  { day: 'Thu', slots: [14, 27, 35, 20, 17, 31, 36, 25, 13].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
+  { day: 'Fri', slots: [11, 22, 28, 16, 12, 24, 21, 15, 8].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
+  { day: 'Sat', slots: [4, 7, 9, 6, 5, 8, 7, 4, 2].map((c, i) => ({ hour: HEATMAP_HOURS[i], count: c })) },
 ];
 
 const INITIAL_ACTIVITIES: ActivityItem[] = [
@@ -182,6 +212,12 @@ class MockCrmDataSource implements CrmDataSource {
   private conversionRate = 24.8;
   private pipeline: PipelineStage[] = INITIAL_PIPELINE.map((s) => ({ ...s }));
   private leadSources: LeadSourceItem[] = INITIAL_LEAD_SOURCES.map((l) => ({ ...l }));
+  private monthlyRevenue: MonthlyRevenuePoint[] = INITIAL_MONTHLY_REVENUE.map((m) => ({ ...m }));
+  private dealSizeHistogram: DealSizeBucket[] = INITIAL_DEAL_HISTOGRAM.map((b) => ({ ...b }));
+  private engagementHeatmap: HeatmapRow[] = INITIAL_HEATMAP.map((row) => ({
+    day: row.day,
+    slots: row.slots.map((s) => ({ ...s })),
+  }));
   private activities: ActivityItem[] = INITIAL_ACTIVITIES.map((a) => ({ ...a }));
   private tasks: TaskItem[] = INITIAL_TASKS.map((t) => ({ ...t }));
   private eventCursor = 0;
@@ -232,6 +268,12 @@ class MockCrmDataSource implements CrmDataSource {
       kpis: this.buildKpis(),
       pipeline: this.pipeline.map((s) => ({ ...s })),
       leadSources: this.leadSources.map((l) => ({ ...l })),
+      monthlyRevenue: this.monthlyRevenue.map((m) => ({ ...m })),
+      dealSizeHistogram: this.dealSizeHistogram.map((b) => ({ ...b })),
+      engagementHeatmap: this.engagementHeatmap.map((row) => ({
+        day: row.day,
+        slots: row.slots.map((s) => ({ ...s })),
+      })),
       activities: this.activities.map((a) => ({ ...a })),
       tasks: this.tasks.map((t) => ({ ...t })),
       lastUpdated: new Date(),
@@ -278,14 +320,32 @@ class MockCrmDataSource implements CrmDataSource {
       changedIds.push('openDeals', 'pipeline');
     }
 
-    // 3. Occasional revenue & conversion tick
-    if (roll > 0.55) {
+    // 3. Occasional revenue & conversion tick (also updates Dec bar)
+    if (roll > 0.45) {
       const dealWonIncrement = Math.floor(4200 + Math.random() * 8800);
       this.revenueMonth += dealWonIncrement;
+      const decPoint = this.monthlyRevenue[this.monthlyRevenue.length - 1];
+      if (decPoint) {
+        decPoint.revenue = this.revenueMonth;
+      }
       const deltaConv = (Math.random() - 0.35) * 0.2;
       this.conversionRate = Math.min(34.0, Math.max(18.0, +(this.conversionRate + deltaConv).toFixed(1)));
-      changedIds.push('revenueMonth', 'conversionRate');
+      changedIds.push('revenueMonth', 'conversionRate', 'monthlyRevenue');
     }
+
+    // 4. Update Deal Size Histogram bucket
+    const bucketIdx = Math.floor(Math.random() * this.dealSizeHistogram.length);
+    const bucketDelta = Math.random() > 0.3 ? 1 : -1;
+    const targetBucket = this.dealSizeHistogram[bucketIdx];
+    targetBucket.count = Math.max(2, targetBucket.count + bucketDelta);
+    targetBucket.totalValue = Math.max(20000, targetBucket.totalValue + bucketDelta * 18500);
+    changedIds.push('dealSizeHistogram');
+
+    // 5. Update Engagement Heatmap cell
+    const dayIdx = Math.floor(Math.random() * this.engagementHeatmap.length);
+    const hourIdx = Math.floor(Math.random() * HEATMAP_HOURS.length);
+    this.engagementHeatmap[dayIdx].slots[hourIdx].count += Math.random() > 0.25 ? 1 : 2;
+    changedIds.push('engagementHeatmap');
 
     // 4. Prepend a fresh live activity event
     const template = LIVE_EVENT_POOL[this.eventCursor % LIVE_EVENT_POOL.length];

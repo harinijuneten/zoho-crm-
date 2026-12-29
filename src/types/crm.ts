@@ -51,10 +51,35 @@ export interface TaskItem {
   completed: boolean;
 }
 
+export interface MonthlyRevenuePoint {
+  month: string;
+  revenue: number;
+  target: number;
+}
+
+export interface DealSizeBucket {
+  range: string;
+  count: number;
+  totalValue: number;
+}
+
+export interface HeatmapSlot {
+  hour: string;
+  count: number;
+}
+
+export interface HeatmapRow {
+  day: string;
+  slots: HeatmapSlot[];
+}
+
 export interface CrmDashboardSnapshot {
   kpis: KpiMetric[];
   pipeline: PipelineStage[];
   leadSources: LeadSourceItem[];
+  monthlyRevenue: MonthlyRevenuePoint[];
+  dealSizeHistogram: DealSizeBucket[];
+  engagementHeatmap: HeatmapRow[];
   activities: ActivityItem[];
   tasks: TaskItem[];
   lastUpdated: Date;
