@@ -52,7 +52,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {activeModuleLabel}
         </h1>
         <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-[#2563EB] border border-blue-100">
-          Manager&apos;s View
+          Analyst&apos;s View
         </span>
       </div>
 
@@ -188,9 +188,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             }}
             className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-[#2563EB] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-              {CURRENT_USER.initials}
-            </div>
+            {CURRENT_USER.avatarUrl ? (
+              <img
+                src={CURRENT_USER.avatarUrl}
+                alt={CURRENT_USER.name}
+                className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-[#2563EB] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                {CURRENT_USER.initials}
+              </div>
+            )}
             <div className="hidden sm:flex flex-col items-start leading-tight text-left">
               <span className="text-[13px] font-semibold text-slate-800">
                 {CURRENT_USER.name}

@@ -1,9 +1,12 @@
+import preethivAvatar from '../assets/preethiv-kanth.jpg';
+
 export interface CurrentUser {
   id: string;
   name: string;
   role: string;
   email: string;
   initials: string;
+  avatarUrl?: string;
   team: string;
 }
 
@@ -14,8 +17,9 @@ export interface CurrentUser {
 export const CURRENT_USER: CurrentUser = {
   id: 'usr_preethiv_01',
   name: 'Preethiv kanth',
-  role: 'Sales Manager',
+  role: 'Data Analyst',
   email: 'preethiv.kanth@pulsecrm.io',
   initials: 'PK',
+  avatarUrl: preethivAvatar,
   team: 'Enterprise Revenue',
 };
